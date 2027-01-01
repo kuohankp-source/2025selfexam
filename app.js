@@ -885,11 +885,11 @@ function initTaxonomyFilters() {
 }
 
 /**
- * 「⚡ 快速測驗」第一層的講義區塊。依講義名稱歸類，由上往下比對，第一個符合的為準。
+ * 「觀念複習」與「快速測驗」第一層的講義區塊。依講義名稱歸類，由上往下比對，第一個符合的為準。
  * 新增「考科學班之前」的講義時，把名稱加進 names；高二、高三、學測開頭的講義會自動歸類。
  * 都不符合的講義放在最後的「其他講義」，不會消失。
  */
-const QUIZ_MAIN_GROUPS = [
+const MAIN_GROUPS = [
   { title: "考科學班之前", color: "blue", names: ["運動學", "力學分析", "能量分析", "波動光學電磁學", "流體力學"] },
   { title: "普通高中高二", color: "green", prefix: "高二" },
   { title: "普通高中高三", color: "orange", prefix: "高三" },
@@ -897,9 +897,9 @@ const QUIZ_MAIN_GROUPS = [
   { title: "其他講義", color: "gray" }
 ];
 
-function quizMainGroupOf(main) {
+function mainGroupOf(main) {
   const name = String(main).replace(/\s/g, "");
-  return QUIZ_MAIN_GROUPS.find(g =>
+  return MAIN_GROUPS.find(g =>
     g.names ? g.names.includes(name) : g.prefix ? name.startsWith(g.prefix) : true
   );
 }
@@ -929,13 +929,9 @@ function renderMainCheckboxes(mode) {
     })
     .join("");
 
-  if (mode !== "quiz") {
-    grid.innerHTML = itemsHtml(catalog);
-    return;
-  }
   // 目錄只含這位使用者看得到的講義，所以沒有任何開放講義的區塊不會出現
-  grid.innerHTML = QUIZ_MAIN_GROUPS
-    .map(g => ({ ...g, list: catalog.filter(m => quizMainGroupOf(m.main) === g) }))
+  grid.innerHTML = MAIN_GROUPS
+    .map(g => ({ ...g, list: catalog.filter(m => mainGroupOf(m.main) === g) }))
     .filter(g => g.list.length > 0)
     .map(g => `
       <fieldset class="main-group main-group-${g.color}">
