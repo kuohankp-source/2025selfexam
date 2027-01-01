@@ -2895,6 +2895,7 @@ function layoutMeter() {
   meterOverlay.style.height = `${boxH}px`;
   meterOverlay.style.transform = rotated ? `translateX(${w}px) rotate(90deg)` : "none";
   meterOverlay.classList.toggle("side", boxW / boxH > 16 / 9);
+  meterOverlay.classList.toggle("short", boxH < 500);
 }
 
 function hideMeter() {
@@ -2923,8 +2924,10 @@ function showMeterNotice() {
   if (!notice || !meterRecord) return;
   const times = meterRecord.fuse + meterRecord.meter;
   notice.innerHTML = `
-    <strong>你弄壞了設備，欠郭老師0.1杯飲料，請用答對飲料題償還</strong>
-    <span>這次操作已弄壞 ${times} 次，共欠 ${(times / 10).toFixed(1)} 杯</span>
+    <div>
+      <strong>你弄壞了設備，欠郭老師0.1杯飲料，請用答對飲料題償還</strong>
+      <span>這次操作已弄壞 ${times} 次，共欠 ${(times / 10).toFixed(1)} 杯</span>
+    </div>
     <button type="button" onclick="hideMeterNotice()">我知道了</button>
   `;
   notice.classList.remove("hidden");

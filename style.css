@@ -1661,6 +1661,7 @@ body {
   font-size: 18px;
 }
 .meter-notice span {
+  display: block;
   font-size: 14px;
 }
 .meter-notice button {
@@ -1673,4 +1674,21 @@ body {
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
+}
+.meter-overlay.short .meter-notice {
+  bottom: 13%;
+  flex-direction: row;
+  gap: 12px;
+  padding: 6px 10px;
+  line-height: 1.4;
+}
+.meter-overlay.short .meter-notice strong {
+  font-size: 14px;
+}
+.meter-overlay.short .meter-notice span {
+  font-size: 12px;
+}
+.meter-overlay.short .meter-notice button {
+  flex: none;
+  padding: 4px 12px;
 }
