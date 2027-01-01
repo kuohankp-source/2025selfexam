@@ -10,6 +10,7 @@
  *   [MODULE 5.0] 肯定句觀念推導卡片渲染引擎 (Study Cards & Formula Engine)
  *   [MODULE 6.0] 隨機抽題、4選1動態組裝與倒數測驗引擎 (Timed Quiz Engine)
  *   [MODULE 7.0] 錯題動態消除、歷史快照區間篩選與錯題特訓引擎 (Mistake & History Engine)
+ *   [MODULE 9.0] 虛擬三用電表 (Virtual Multimeter)
  *
  * 鐵則：嚴禁在前端寫死任何假題庫或假觀念資料，100% 由雲端 Google Sheets 驅動。
  * ============================================================================
@@ -681,6 +682,7 @@ async function handleLogin() {
     } else {
       switchTab("view-study");
     }
+    flushMeterQueue(); // 補送上次沒送成功的電表紀錄
   } catch (err) {
     console.error("雲端通訊異常：", err);
     statusEl.textContent = `❌ 網路或雲端連線異常：${err.message || "請稍後再試"}`;
@@ -736,6 +738,7 @@ function handleLogout() {
   document.getElementById("main-app").classList.add("hidden");
   document.getElementById("login-view").classList.remove("hidden");
   closeConceptModal();
+  destroyMeter();
 }
 
 /* ============================================================================
@@ -745,7 +748,7 @@ function handleLogout() {
 // [3.1] 頂部永久品牌橫幅 (#global-top-banner) 已常駐掛載於 DOM 最頂端
 
 /**
- * [3.2] 切換 7 大主要功能視圖與 1 個測驗進行中視圖
+ * [3.2] 切換 8 大主要功能視圖與 1 個測驗進行中視圖
  * @param {string} tabKey - 目標視圖 ID
  */
 function switchTab(tabKey) {
@@ -763,6 +766,7 @@ function switchTab(tabKey) {
     "view-active-quiz",
     "view-history",
     "view-retry",
+    "view-meter",
     "view-admin-bank",
     "view-admin-log",
     "view-admin-accounts"
@@ -788,6 +792,7 @@ function switchTab(tabKey) {
     "view-active-quiz": "tab-btn-quiz",
     "view-history": "tab-btn-history",
     "view-retry": "tab-btn-retry",
+    "view-meter": "tab-btn-meter",
     "view-admin-bank": "tab-btn-admin",
     "view-admin-log": "tab-btn-admin-log",
     "view-admin-accounts": "tab-btn-admin-accounts"
@@ -2828,3 +2833,224 @@ function formatTaiwanDateTime(isoStr) {
     return String(isoStr || "");
   }
 }
+
+/* ============================================================================
+ * [MODULE 9.0] 虛擬三用電表 (Virtual Multimeter)
+ * 電表程式只有一份，放在「物理教具箱」；這裡每次開啟時讀取最新版，不要另外複製一份來改。
+ * 注意：登入只控制這個頁籤看不看得到，教具箱的網址本身是公開的。
+ * ============================================================================ */
+const METER_URL = "https://kuohankp-source.github.io/physics-toolbox/tools/multimeter.html";
+let meterOverlay = null; // 關閉後保留，再開時電路還在；登出才移除
+let meterLoading = false;
+
+/** [9.1] 開啟全螢幕電表 */
+async function openMeter() {
+  if (!currentUser || meterLoading) return;
+  const statusEl = document.getElementById("meter-status");
+  if (!meterOverlay) {
+    const user = currentUser;
+    meterLoading = true;
+    statusEl.textContent = "⏳ 載入中...";
+    try {
+      const response = await fetch(METER_URL, { cache: "no-cache" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const html = await response.text();
+      if (currentUser !== user) return; // 載入途中已登出
+      // 電表在內嵌時會替電子白板的按鈕留空位，這裡不需要
+      buildMeterOverlay(html.replace("const TOP=window===top?8:66;", "const TOP=8;"));
+    } catch (err) {
+      console.error("三用電表載入失敗：", err);
+      statusEl.textContent = "❌ 載入失敗，請檢查網路後再試一次。";
+      return;
+    } finally {
+      meterLoading = false;
+    }
+    statusEl.textContent = "";
+    // 載入途中已切到別的頁籤（例如開始測驗），就不要蓋住畫面
+    if (document.getElementById("view-meter").classList.contains("hidden")) return;
+  }
+  meterOverlay.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+  setMeterSound(true);
+  layoutMeter();
+  startMeterRecord();
+  // 手機按「返回」時只關閉電表，不會離開網站而被登出
+  if (!(history.state && history.state.meter)) history.pushState({ meter: true }, "");
+}
+
+/** [9.2] 建立覆蓋層。sandbox 讓電表程式碰不到本站的登入資料 */
+function buildMeterOverlay(html) {
+  meterOverlay = document.createElement("div");
+  meterOverlay.id = "meter-overlay";
+  meterOverlay.className = "meter-overlay hidden";
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "meter-close-btn";
+  closeBtn.textContent = "✕\n關閉";
+  closeBtn.onclick = closeMeter;
+  const frame = document.createElement("iframe");
+  frame.title = "虛擬三用電表";
+  frame.setAttribute("sandbox", "allow-scripts");
+  // 關閉電表後，蜂鳴或煙火聲也要停；覆蓋層只是隱藏，所以由外面通知電表暫停聲音
+  // 電表弄壞時會發出 dmm-broken 事件，轉告外面顯示提示並計次
+  const bridgeScript = `<script>(() => {
+    addEventListener("dmm-broken", e => parent.postMessage({ meterBroken: e.detail && e.detail.kind }, "*"));
+    const Ctx = window.AudioContext || window.webkitAudioContext, list = [];
+    if (!Ctx) return;
+    window.AudioContext = window.webkitAudioContext = class extends Ctx { constructor(...a) { super(...a); list.push(this); } };
+    addEventListener("message", e => {
+      if (e.source === parent && e.data && "meterSound" in e.data) list.forEach(c => e.data.meterSound ? c.resume() : c.suspend());
+    });
+  })();<\/script>`;
+  frame.srcdoc = html.replace("<head>", () => `<head>${bridgeScript}`);
+  const notice = document.createElement("div");
+  notice.className = "meter-notice hidden";
+  notice.setAttribute("role", "alert");
+  meterOverlay.append(closeBtn, frame, notice);
+  document.body.appendChild(meterOverlay);
+}
+
+function setMeterSound(on) {
+  const frame = meterOverlay && meterOverlay.querySelector("iframe");
+  if (frame && frame.contentWindow) frame.contentWindow.postMessage({ meterSound: on }, "*");
+}
+
+/** [9.3] 排版：手機直拿時整個畫面轉 90 度；關閉鈕放在不會壓縮電表的那一側 */
+function layoutMeter() {
+  if (!meterOverlay || meterOverlay.classList.contains("hidden")) return;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const rotated = h > w && w < 700;
+  const boxW = rotated ? h : w;
+  const boxH = rotated ? w : h;
+  meterOverlay.style.width = `${boxW}px`;
+  meterOverlay.style.height = `${boxH}px`;
+  meterOverlay.style.transform = rotated ? `translateX(${w}px) rotate(90deg)` : "none";
+  meterOverlay.classList.toggle("side", boxW / boxH > 16 / 9);
+  meterOverlay.classList.toggle("short", boxH < 500);
+}
+
+function hideMeter() {
+  meterRecord = null;
+  hideMeterNotice();
+  setMeterSound(false);
+  if (meterOverlay) meterOverlay.classList.add("hidden");
+  document.body.style.overflow = "";
+}
+
+function closeMeter() {
+  hideMeter();
+  if (history.state && history.state.meter) history.back();
+}
+
+function destroyMeter() {
+  if (!meterOverlay) return;
+  closeMeter();
+  meterOverlay.remove();
+  meterOverlay = null;
+}
+
+/** [9.4] 弄壞設備的提示 */
+function showMeterNotice() {
+  const notice = meterOverlay && meterOverlay.querySelector(".meter-notice");
+  if (!notice || !meterRecord) return;
+  const times = meterRecord.fuse + meterRecord.meter;
+  notice.innerHTML = `
+    <div>
+      <strong>你弄壞了設備，欠郭老師0.1杯飲料，請用答對飲料題償還</strong>
+      <span>這次操作已弄壞 ${times} 次，共欠 ${(times / 10).toFixed(1)} 杯</span>
+    </div>
+    <button type="button" onclick="hideMeterNotice()">我知道了</button>
+  `;
+  notice.classList.remove("hidden");
+}
+
+function hideMeterNotice() {
+  const notice = meterOverlay && meterOverlay.querySelector(".meter-notice");
+  if (notice) notice.classList.add("hidden");
+}
+
+/**
+ * [9.5] 操作紀錄：每開啟一次電表一筆，後端寫入試算表「三用電表紀錄」。
+ * 先存在這台裝置，後端確認收到才刪除；斷線、關閉網頁或後端尚未更新時，下次登入會自動補送。
+ * 每次都送「目前累計次數」，重複送達也不會多算。
+ */
+let meterRecord = null; // 目前這次操作；關閉電表後為 null
+let meterSending = false;
+
+function meterQueueKey() {
+  return `meterLog:${String((currentUser && currentUser.username) || "").toUpperCase()}`;
+}
+
+function readMeterQueue(key) {
+  try {
+    const list = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(list) ? list : [];
+  } catch (err) {
+    return [];
+  }
+}
+
+function writeMeterQueue(key, list) {
+  try {
+    if (list.length) localStorage.setItem(key, JSON.stringify(list.slice(-50)));
+    else localStorage.removeItem(key);
+  } catch (err) {
+    console.warn("無法暫存電表紀錄：", err);
+  }
+}
+
+function saveMeterRecord() {
+  const key = meterQueueKey();
+  const list = readMeterQueue(key).filter(r => r.sid !== meterRecord.sid);
+  writeMeterQueue(key, [...list, { ...meterRecord }]);
+  flushMeterQueue();
+}
+
+function startMeterRecord() {
+  if (meterRecord) return;
+  const sid = `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+  meterRecord = { sid, start: Date.now(), fuse: 0, meter: 0 };
+  saveMeterRecord();
+}
+
+/** 在背景送出；失敗時安靜保留，不打斷學生操作，所以不使用會跳出提示的 callGasApi */
+async function flushMeterQueue() {
+  if (meterSending || !currentUser || !sessionToken) return;
+  const key = meterQueueKey();
+  const token = sessionToken;
+  meterSending = true;
+  try {
+    let record;
+    while (sessionToken === token && (record = readMeterQueue(key)[0])) {
+      const response = await fetch(GAS_ENDPOINT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "meterLog", token, ...record }),
+        keepalive: true // 送出途中關閉網頁也會繼續送
+      });
+      const res = await response.json();
+      if (!res || !res.success) break;
+      // 送出途中可能又弄壞一次；只有內容沒變才刪除，否則再送新的次數
+      writeMeterQueue(key, readMeterQueue(key).filter(r =>
+        r.sid !== record.sid || r.fuse !== record.fuse || r.meter !== record.meter));
+    }
+  } catch (err) {
+    console.warn("電表紀錄暫時無法送出，稍後會再試：", err);
+  } finally {
+    meterSending = false;
+  }
+}
+
+window.addEventListener("message", event => {
+  const frame = meterOverlay && meterOverlay.querySelector("iframe");
+  if (!frame || event.source !== frame.contentWindow || !meterRecord) return;
+  const kind = event.data && event.data.meterBroken;
+  if (kind !== "fuse" && kind !== "meter") return;
+  meterRecord[kind]++;
+  showMeterNotice();
+  saveMeterRecord();
+});
+window.addEventListener("online", flushMeterQueue);
+window.addEventListener("popstate", hideMeter);
+window.addEventListener("resize", layoutMeter);

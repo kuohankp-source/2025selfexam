@@ -1621,3 +1621,107 @@ body {
     padding: 18px;
   }
 }
+
+/* ============================================================================
+ * 虛擬三用電表 (Virtual Multimeter)
+ * ============================================================================ */
+.meter-tips {
+  margin: 12px 0 18px;
+  padding-left: 1.4em;
+  line-height: 1.9;
+}
+.meter-overlay {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  background: #101418;
+  transform-origin: 0 0;
+  touch-action: none;
+}
+.meter-overlay.side {
+  flex-direction: row;
+}
+.meter-overlay iframe {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+}
+.meter-close-btn {
+  flex: none;
+  align-self: flex-start;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 0 0 10px 0;
+  background: #28323b;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.meter-overlay.side .meter-close-btn {
+  padding: 6px;
+  white-space: pre;
+  width: 52px;
+}
+.meter-notice {
+  position: absolute;
+  left: 50%;
+  bottom: 17%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(560px, 62%);
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border: 3px solid #f59e0b;
+  border-radius: 14px;
+  background: #fffbeb;
+  color: #7c2d12;
+  text-align: center;
+  line-height: 1.5;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+.meter-notice strong {
+  font-size: 18px;
+}
+.meter-notice span {
+  display: block;
+  font-size: 14px;
+}
+.meter-notice button {
+  min-height: 40px;
+  padding: 4px 22px;
+  border: 0;
+  border-radius: 8px;
+  background: #b45309;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.meter-overlay.short .meter-notice {
+  bottom: 13%;
+  flex-direction: row;
+  gap: 12px;
+  padding: 6px 10px;
+  line-height: 1.4;
+}
+.meter-overlay.short .meter-notice strong {
+  font-size: 14px;
+}
+.meter-overlay.short .meter-notice span {
+  font-size: 12px;
+}
+.meter-overlay.short .meter-notice button {
+  flex: none;
+  padding: 4px 12px;
+}
