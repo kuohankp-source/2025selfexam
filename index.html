@@ -10,7 +10,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
   <!-- 系統主樣式表 -->
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=3.26" />
   <style>
     /* v3.2.4：題目、選項、解析與觀念卡的字體放大，數學式再額外放大 */
     .quiz-prompt-box { font-size: 1.3rem; line-height: 1.75; }
@@ -146,7 +146,7 @@
           </button>
         </div>
 
-        <!-- 6 大主要功能導航列 -->
+        <!-- 7 大主要功能導航列 -->
         <nav class="nav-tabs" aria-label="主要功能導航">
           <button type="button" id="tab-btn-guide" class="nav-tab-btn" onclick="switchTab('view-guide')">
             📖 網站說明
@@ -167,6 +167,9 @@
           <button type="button" id="tab-btn-retry" class="nav-tab-btn" onclick="switchTab('view-retry')">
             🔥 錯題特訓
             <span id="badge-retry-count" class="tab-counter-badge">0</span>
+          </button>
+          <button type="button" id="tab-btn-meter" class="nav-tab-btn" onclick="switchTab('view-meter')">
+            🔌 三用電表
           </button>
           <button type="button" id="tab-btn-admin" class="nav-tab-btn admin-tab-btn hidden" onclick="switchTab('view-admin-bank')">
             🛠️ 題庫總覽
@@ -563,6 +566,28 @@
         </div>
       </article>
 
+      <!-- ==================== 🔌 虛擬三用電表 (#view-meter) ==================== -->
+      <article id="view-meter" class="app-view hidden">
+        <div class="section-card">
+          <h2 class="section-title">🔌 虛擬三用電表</h2>
+          <p class="section-lead">
+            在畫面上接電路，練習用三用電表量電壓、電流與電阻。接錯也不會真的弄壞電表，放心試！
+          </p>
+          <ul class="meter-tips">
+            <li>從元件端點往外拖，就會拉出導線。</li>
+            <li>點一下元件，下方會出現旋轉、改數值、刪除。</li>
+            <li>用手機時，請把手機橫著拿；平板或電腦的畫面較大，會更好操作。</li>
+            <li>想離開時按「✕ 關閉」。登出或重新整理網頁後，接好的電路不會保留。</li>
+          </ul>
+          <div class="quiz-launch-bar">
+            <button type="button" id="meter-open-btn" class="btn-primary btn-lg" onclick="openMeter()">
+              🔌 開啟三用電表
+            </button>
+            <span id="meter-status" class="section-subtitle" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </article>
+
       <!-- ==================== [視圖 8] 🛠️ 管理者題庫總覽與單元檢視面板 (#view-admin-bank) ==================== -->
       <article id="view-admin-bank" class="app-view hidden">
         <div class="section-card admin-header-card">
@@ -746,6 +771,6 @@
 
   <!-- 系統前端核心商業邏輯 -->
   <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=3.26"></script>
 </body>
 </html>

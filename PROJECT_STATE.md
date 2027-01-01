@@ -56,6 +56,11 @@
   - `[8.2]` `handleAdminMainCategoryChange()`：連動切換子分類與重繪
   - `[8.3]` `renderAdminQuestionList()`：直接完整檢視單元底下的所有題目、選項、正解與詳解，不需隨機抽選，支援即時切換回實測模式
 
+- **`[MODULE 9.0]` 虛擬三用電表 (Virtual Multimeter)**
+  - `[9.1]` `openMeter()`：登入後由「🔌 三用電表」頁籤（`#view-meter`）開啟，每次登入後首次開啟時讀取「物理教具箱」的 `tools/multimeter.html`。電表只維護那一份，本站不另存副本
+  - `[9.2]` `buildMeterOverlay()`：全螢幕覆蓋層，以 sandbox iframe 隔離登入資料
+  - `[9.3]` `layoutMeter()`：手機直拿時自動轉 90 度。登入只控制頁籤是否顯示，教具箱網址本身是公開的
+
 ---
 
 ## 3. 雲端資料庫結構 (Google Sheets Database Schema)

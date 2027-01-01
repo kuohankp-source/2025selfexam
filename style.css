@@ -1588,3 +1588,52 @@ body {
     padding: 18px;
   }
 }
+
+/* ============================================================================
+ * 虛擬三用電表 (Virtual Multimeter)
+ * ============================================================================ */
+.meter-tips {
+  margin: 12px 0 18px;
+  padding-left: 1.4em;
+  line-height: 1.9;
+}
+.meter-overlay {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  background: #101418;
+  transform-origin: 0 0;
+  touch-action: none;
+}
+.meter-overlay.side {
+  flex-direction: row;
+}
+.meter-overlay iframe {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+}
+.meter-close-btn {
+  flex: none;
+  align-self: flex-start;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 0 0 10px 0;
+  background: #28323b;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.meter-overlay.side .meter-close-btn {
+  padding: 6px;
+  white-space: pre;
+  width: 52px;
+}

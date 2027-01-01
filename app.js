@@ -10,6 +10,7 @@
  *   [MODULE 5.0] 肯定句觀念推導卡片渲染引擎 (Study Cards & Formula Engine)
  *   [MODULE 6.0] 隨機抽題、4選1動態組裝與倒數測驗引擎 (Timed Quiz Engine)
  *   [MODULE 7.0] 錯題動態消除、歷史快照區間篩選與錯題特訓引擎 (Mistake & History Engine)
+ *   [MODULE 9.0] 虛擬三用電表 (Virtual Multimeter)
  *
  * 鐵則：嚴禁在前端寫死任何假題庫或假觀念資料，100% 由雲端 Google Sheets 驅動。
  * ============================================================================
@@ -736,6 +737,7 @@ function handleLogout() {
   document.getElementById("main-app").classList.add("hidden");
   document.getElementById("login-view").classList.remove("hidden");
   closeConceptModal();
+  destroyMeter();
 }
 
 /* ============================================================================
@@ -745,7 +747,7 @@ function handleLogout() {
 // [3.1] 頂部永久品牌橫幅 (#global-top-banner) 已常駐掛載於 DOM 最頂端
 
 /**
- * [3.2] 切換 7 大主要功能視圖與 1 個測驗進行中視圖
+ * [3.2] 切換 8 大主要功能視圖與 1 個測驗進行中視圖
  * @param {string} tabKey - 目標視圖 ID
  */
 function switchTab(tabKey) {
@@ -763,6 +765,7 @@ function switchTab(tabKey) {
     "view-active-quiz",
     "view-history",
     "view-retry",
+    "view-meter",
     "view-admin-bank",
     "view-admin-log",
     "view-admin-accounts"
@@ -788,6 +791,7 @@ function switchTab(tabKey) {
     "view-active-quiz": "tab-btn-quiz",
     "view-history": "tab-btn-history",
     "view-retry": "tab-btn-retry",
+    "view-meter": "tab-btn-meter",
     "view-admin-bank": "tab-btn-admin",
     "view-admin-log": "tab-btn-admin-log",
     "view-admin-accounts": "tab-btn-admin-accounts"
@@ -2796,3 +2800,97 @@ function formatTaiwanDateTime(isoStr) {
     return String(isoStr || "");
   }
 }
+
+/* ============================================================================
+ * [MODULE 9.0] 虛擬三用電表 (Virtual Multimeter)
+ * 電表程式只有一份，放在「物理教具箱」；這裡每次開啟時讀取最新版，不要另外複製一份來改。
+ * 注意：登入只控制這個頁籤看不看得到，教具箱的網址本身是公開的。
+ * ============================================================================ */
+const METER_URL = "https://kuohankp-source.github.io/physics-toolbox/tools/multimeter.html";
+let meterOverlay = null; // 關閉後保留，再開時電路還在；登出才移除
+let meterLoading = false;
+
+/** [9.1] 開啟全螢幕電表 */
+async function openMeter() {
+  if (!currentUser || meterLoading) return;
+  const statusEl = document.getElementById("meter-status");
+  if (!meterOverlay) {
+    const user = currentUser;
+    meterLoading = true;
+    statusEl.textContent = "⏳ 載入中...";
+    try {
+      const response = await fetch(METER_URL, { cache: "no-cache" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const html = await response.text();
+      if (currentUser !== user) return; // 載入途中已登出
+      // 電表在內嵌時會替電子白板的按鈕留空位，這裡不需要
+      buildMeterOverlay(html.replace("const TOP=window===top?8:66;", "const TOP=8;"));
+    } catch (err) {
+      console.error("三用電表載入失敗：", err);
+      statusEl.textContent = "❌ 載入失敗，請檢查網路後再試一次。";
+      return;
+    } finally {
+      meterLoading = false;
+    }
+    statusEl.textContent = "";
+    // 載入途中已切到別的頁籤（例如開始測驗），就不要蓋住畫面
+    if (document.getElementById("view-meter").classList.contains("hidden")) return;
+  }
+  meterOverlay.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+  layoutMeter();
+  // 手機按「返回」時只關閉電表，不會離開網站而被登出
+  if (!(history.state && history.state.meter)) history.pushState({ meter: true }, "");
+}
+
+/** [9.2] 建立覆蓋層。sandbox 讓電表程式碰不到本站的登入資料 */
+function buildMeterOverlay(html) {
+  meterOverlay = document.createElement("div");
+  meterOverlay.id = "meter-overlay";
+  meterOverlay.className = "meter-overlay hidden";
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "meter-close-btn";
+  closeBtn.textContent = "✕\n關閉";
+  closeBtn.onclick = closeMeter;
+  const frame = document.createElement("iframe");
+  frame.title = "虛擬三用電表";
+  frame.setAttribute("sandbox", "allow-scripts");
+  frame.srcdoc = html;
+  meterOverlay.append(closeBtn, frame);
+  document.body.appendChild(meterOverlay);
+}
+
+/** [9.3] 排版：手機直拿時整個畫面轉 90 度；關閉鈕放在不會壓縮電表的那一側 */
+function layoutMeter() {
+  if (!meterOverlay || meterOverlay.classList.contains("hidden")) return;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const rotated = h > w && w < 700;
+  const boxW = rotated ? h : w;
+  const boxH = rotated ? w : h;
+  meterOverlay.style.width = `${boxW}px`;
+  meterOverlay.style.height = `${boxH}px`;
+  meterOverlay.style.transform = rotated ? `translateX(${w}px) rotate(90deg)` : "none";
+  meterOverlay.classList.toggle("side", boxW / boxH > 16 / 9);
+}
+
+function hideMeter() {
+  if (meterOverlay) meterOverlay.classList.add("hidden");
+  document.body.style.overflow = "";
+}
+
+function closeMeter() {
+  hideMeter();
+  if (history.state && history.state.meter) history.back();
+}
+
+function destroyMeter() {
+  if (!meterOverlay) return;
+  closeMeter();
+  meterOverlay.remove();
+  meterOverlay = null;
+}
+
+window.addEventListener("popstate", hideMeter);
+window.addEventListener("resize", layoutMeter);
