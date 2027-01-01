@@ -2854,10 +2854,11 @@ function formatTaiwanDateTime(isoStr) {
 
 /* ============================================================================
  * [MODULE 9.0] 虛擬三用電表 (Virtual Multimeter)
- * 電表程式只有一份，放在「物理教具箱」；這裡每次開啟時讀取最新版，不要另外複製一份來改。
- * 注意：登入只控制這個頁籤看不看得到，教具箱的網址本身是公開的。
+ * 電表程式是本站的 multimeter.html，與「物理教具箱」的 tools/multimeter.html 內容相同。
+ * 不要在這裡單獨修改；電表改版後，把教具箱的新檔原封不動複製過來。
+ * 注意：登入只控制這個頁籤看不看得到，multimeter.html 的網址本身是公開的。
  * ============================================================================ */
-const METER_URL = "https://kuohankp-source.github.io/physics-toolbox/tools/multimeter.html";
+const METER_URL = "multimeter.html";
 let meterOverlay = null; // 關閉後保留，再開時電路還在；登出才移除
 let meterLoading = false;
 
