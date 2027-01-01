@@ -399,14 +399,32 @@ body {
 
 .nav-tabs {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 8px;
 }
 
+/* 每列一個顏色；刻意避開講義區塊（.main-group）的藍、綠、橘、紫 */
+.nav-row {
+  --row-main: #475569;
+  --row-bg: #f1f5f9;
+  --row-border: #cbd5e1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  border-left: 5px solid var(--row-main);
+  border-radius: 10px;
+  background: var(--row-bg);
+}
+.nav-row.hidden { display: none; }
+.nav-row-learn { --row-main: #0e7490; --row-bg: #ecfeff; --row-border: #a5e3ee; }
+.nav-row-test { --row-main: #be185d; --row-bg: #fdf2f8; --row-border: #f9c6de; }
+.nav-row-admin { --row-main: #854d0e; --row-bg: #fefce8; --row-border: #fde047; }
+
 .nav-tab-btn {
-  background: #f8fafc;
-  color: var(--text-muted);
-  border: 1px solid var(--border-light);
+  background: #ffffff;
+  color: var(--row-main);
+  border: 1px solid var(--row-border);
   font-size: 15px;
   font-weight: 700;
   padding: 10px 16px;
@@ -419,16 +437,15 @@ body {
 }
 
 .nav-tab-btn:hover {
-  background: var(--badge-blue-bg);
-  color: var(--primary-blue);
-  border-color: var(--badge-blue-border);
+  background: var(--row-bg);
+  border-color: var(--row-main);
 }
 
 .nav-tab-btn.active {
-  background: var(--primary-blue);
+  background: var(--row-main);
   color: #ffffff;
-  border-color: var(--primary-blue);
-  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+  border-color: var(--row-main);
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.25);
 }
 
 .tab-counter-badge {
@@ -447,7 +464,20 @@ body {
 
 .nav-tab-btn.active .tab-counter-badge {
   background: #ffffff;
-  color: var(--primary-blue);
+  color: #b91c1c;
+}
+
+@media (max-width: 640px) {
+  .nav-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 8px;
+  }
+  .nav-row .nav-tab-btn {
+    justify-content: center;
+    padding: 10px 6px;
+  }
+  .nav-row-guide .nav-tab-btn { grid-column: 1 / -1; }
 }
 
 /* ============================================================================
@@ -1452,24 +1482,6 @@ body {
 /* ============================================================================
  * 管理者題庫檢視面板樣式 (.admin-*)
  * ============================================================================ */
-.admin-tab-btn {
-  background: #fef3c7 !important;
-  color: #92400e !important;
-  border-color: #fde68a !important;
-}
-
-.admin-tab-btn:hover {
-  background: #fde68a !important;
-  color: #78350f !important;
-}
-
-.admin-tab-btn.active {
-  background: linear-gradient(135deg, #d97706, #b45309) !important;
-  color: #ffffff !important;
-  border-color: #b45309 !important;
-  box-shadow: 0 3px 10px rgba(180, 83, 9, 0.3) !important;
-}
-
 .admin-role-badge {
   display: inline-flex;
   align-items: center;
