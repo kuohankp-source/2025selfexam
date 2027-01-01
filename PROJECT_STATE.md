@@ -60,6 +60,8 @@
   - `[9.1]` `openMeter()`：登入後由「🔌 三用電表」頁籤（`#view-meter`）開啟，每次登入後首次開啟時讀取「物理教具箱」的 `tools/multimeter.html`。電表只維護那一份，本站不另存副本
   - `[9.2]` `buildMeterOverlay()`：全螢幕覆蓋層，以 sandbox iframe 隔離登入資料
   - `[9.3]` `layoutMeter()`：手機直拿時自動轉 90 度。登入只控制頁籤是否顯示，教具箱網址本身是公開的
+  - `[9.4]` `showMeterNotice()`：電表發出 `dmm-broken` 事件（`kind`：`fuse` 保險絲、`meter` 整台燒毀）時顯示欠飲料提示
+  - `[9.5]` 操作紀錄：每開啟一次電表一筆，以 `meterLog` 送到後端（Code.gs v3.3），寫入「三用電表紀錄」工作表；未送達的先存 localStorage，下次登入補送
 
 ---
 
