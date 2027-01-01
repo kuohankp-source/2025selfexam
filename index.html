@@ -10,7 +10,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
   <!-- 系統主樣式表 -->
-  <link rel="stylesheet" href="style.css?v=3.27.1" />
+  <link rel="stylesheet" href="style.css?v=3.28" />
   <style>
     /* v3.2.4：題目、選項、解析與觀念卡的字體放大，數學式再額外放大 */
     .quiz-prompt-box { font-size: 1.3rem; line-height: 1.75; }
@@ -157,7 +157,7 @@
             <button type="button" id="tab-btn-study" class="nav-tab-btn active" onclick="switchTab('view-study')">
               📐 觀念複習
             </button>
-            <button type="button" id="tab-btn-meter" class="nav-tab-btn" onclick="switchTab('view-meter')">
+            <button type="button" id="tab-btn-meter" class="nav-tab-btn" data-tool="三用電表" onclick="switchTab('view-meter')">
               🔌 三用電表
             </button>
             <button type="button" id="tab-btn-review" class="nav-tab-btn" onclick="switchTab('view-review')">
@@ -780,6 +780,6 @@
 
   <!-- 系統前端核心商業邏輯 -->
   <script src="config.js"></script>
-  <script src="app.js?v=3.27.1"></script>
+  <script src="app.js?v=3.28"></script>
 </body>
 </html>

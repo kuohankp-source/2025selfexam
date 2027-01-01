@@ -662,6 +662,7 @@ async function handleLogin() {
     const adminLogTabBtn = document.getElementById("tab-btn-admin-log");
     if (adminLogTabBtn) adminLogTabBtn.classList.toggle("hidden", !currentUser.isAdmin);
     applyTopBanner(loginRes.banner, currentUser.isAdmin);
+    applyToolAccess(initRes.tools);
     const accountsTabBtn = document.getElementById("tab-btn-admin-accounts");
     if (accountsTabBtn) accountsTabBtn.classList.toggle("hidden", !currentUser.isAdmin);
 
@@ -743,6 +744,19 @@ function handleLogout() {
   document.getElementById("login-view").classList.remove("hidden");
   closeConceptModal();
   destroyMeter();
+}
+
+/**
+ * [2.4] 教具依班級開放：頁籤按鈕加上 data-tool="教具名稱"，名稱與試算表 Access 的 main_category 相同。
+ * 新增教具只要在按鈕加 data-tool，後端不用修改。
+ * @param {string[]|null} tools - 這個班級開放的教具；管理者或舊版後端沒有這份名單，全部顯示
+ */
+function applyToolAccess(tools) {
+  const clean = name => String(name).replace(/\s/g, "");
+  const open = Array.isArray(tools) && !currentUser.isAdmin ? tools.map(clean) : null;
+  document.querySelectorAll("[data-tool]").forEach(btn => {
+    btn.classList.toggle("hidden", Boolean(open) && !open.includes(clean(btn.dataset.tool)));
+  });
 }
 
 /* ============================================================================
