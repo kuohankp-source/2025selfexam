@@ -884,6 +884,26 @@ function initTaxonomyFilters() {
   populateSubCategoryCheckboxes("quiz");
 }
 
+/**
+ * 「⚡ 快速測驗」第一層的講義區塊。依講義名稱歸類，由上往下比對，第一個符合的為準。
+ * 新增「考科學班之前」的講義時，把名稱加進 names；高二、高三、學測開頭的講義會自動歸類。
+ * 都不符合的講義放在最後的「其他講義」，不會消失。
+ */
+const QUIZ_MAIN_GROUPS = [
+  { title: "考科學班之前", color: "blue", names: ["運動學", "力學分析", "能量分析", "波動光學電磁學", "流體力學"] },
+  { title: "普通高中高二", color: "green", prefix: "高二" },
+  { title: "普通高中高三", color: "orange", prefix: "高三" },
+  { title: "學測複習", color: "purple", prefix: "學測" },
+  { title: "其他講義", color: "gray" }
+];
+
+function quizMainGroupOf(main) {
+  const name = String(main).replace(/\s/g, "");
+  return QUIZ_MAIN_GROUPS.find(g =>
+    g.names ? g.names.includes(name) : g.prefix ? name.startsWith(g.prefix) : true
+  );
+}
+
 function renderMainCheckboxes(mode) {
   const grid = document.getElementById(`${mode}-main-grid`);
   if (!grid) return;
@@ -891,7 +911,7 @@ function renderMainCheckboxes(mode) {
     grid.innerHTML = `<div class="empty-state-box">目前沒有開放的講義，請洽詢老師。</div>`;
     return;
   }
-  grid.innerHTML = catalog
+  const itemsHtml = list => list
     .map(m => {
       // v3.2.4：快速測驗不顯示題數；觀念複習保留觀念卡數量
       const countText = mode === "quiz" ? "" : `（${m.conceptCount} 張觀念卡）`;
@@ -907,6 +927,22 @@ function renderMainCheckboxes(mode) {
         </label>
       `;
     })
+    .join("");
+
+  if (mode !== "quiz") {
+    grid.innerHTML = itemsHtml(catalog);
+    return;
+  }
+  // 目錄只含這位使用者看得到的講義，所以沒有任何開放講義的區塊不會出現
+  grid.innerHTML = QUIZ_MAIN_GROUPS
+    .map(g => ({ ...g, list: catalog.filter(m => quizMainGroupOf(m.main) === g) }))
+    .filter(g => g.list.length > 0)
+    .map(g => `
+      <fieldset class="main-group main-group-${g.color}">
+        <legend>${g.title}</legend>
+        <div class="sub-category-grid">${itemsHtml(g.list)}</div>
+      </fieldset>
+    `)
     .join("");
 }
 
