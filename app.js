@@ -657,6 +657,8 @@ async function handleLogin() {
         adminTabBtn.classList.add("hidden");
       }
     }
+    const adminRow = document.getElementById("nav-row-admin");
+    if (adminRow) adminRow.classList.toggle("hidden", !currentUser.isAdmin);
     const adminLogTabBtn = document.getElementById("tab-btn-admin-log");
     if (adminLogTabBtn) adminLogTabBtn.classList.toggle("hidden", !currentUser.isAdmin);
     applyTopBanner(loginRes.banner, currentUser.isAdmin);
@@ -723,6 +725,8 @@ function handleLogout() {
     statusEl.className = "login-status";
   }
 
+  const adminRow = document.getElementById("nav-row-admin");
+  if (adminRow) adminRow.classList.add("hidden");
   const adminTabBtn = document.getElementById("tab-btn-admin");
   if (adminTabBtn) adminTabBtn.classList.add("hidden");
   const adminLogTabBtn = document.getElementById("tab-btn-admin-log");

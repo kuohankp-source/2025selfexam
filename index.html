@@ -10,7 +10,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
   <!-- 系統主樣式表 -->
-  <link rel="stylesheet" href="style.css?v=3.26" />
+  <link rel="stylesheet" href="style.css?v=3.27" />
   <style>
     /* v3.2.4：題目、選項、解析與觀念卡的字體放大，數學式再額外放大 */
     .quiz-prompt-box { font-size: 1.3rem; line-height: 1.75; }
@@ -146,40 +146,48 @@
           </button>
         </div>
 
-        <!-- 7 大主要功能導航列 -->
+        <!-- 主要功能導航：分四列，第四列只有管理者看得到 -->
         <nav class="nav-tabs" aria-label="主要功能導航">
-          <button type="button" id="tab-btn-guide" class="nav-tab-btn" onclick="switchTab('view-guide')">
-            📖 網站說明
-          </button>
-          <button type="button" id="tab-btn-study" class="nav-tab-btn active" onclick="switchTab('view-study')">
-            📐 觀念複習
-          </button>
-          <button type="button" id="tab-btn-review" class="nav-tab-btn" onclick="switchTab('view-review')">
-            🦉 錯題整理
-            <span id="badge-review-count" class="tab-counter-badge">0</span>
-          </button>
-          <button type="button" id="tab-btn-quiz" class="nav-tab-btn" onclick="switchTab('view-quiz')">
-            ⚡ 快速測驗
-          </button>
-          <button type="button" id="tab-btn-history" class="nav-tab-btn" onclick="switchTab('view-history')">
-            📊 歷史快照
-          </button>
-          <button type="button" id="tab-btn-retry" class="nav-tab-btn" onclick="switchTab('view-retry')">
-            🔥 錯題特訓
-            <span id="badge-retry-count" class="tab-counter-badge">0</span>
-          </button>
-          <button type="button" id="tab-btn-meter" class="nav-tab-btn" onclick="switchTab('view-meter')">
-            🔌 三用電表
-          </button>
-          <button type="button" id="tab-btn-admin" class="nav-tab-btn admin-tab-btn hidden" onclick="switchTab('view-admin-bank')">
-            🛠️ 題庫總覽
-          </button>
-          <button type="button" id="tab-btn-admin-log" class="nav-tab-btn admin-tab-btn hidden" onclick="switchTab('view-admin-log')">
-            📋 使用紀錄
-          </button>
-          <button type="button" id="tab-btn-admin-accounts" class="nav-tab-btn admin-tab-btn hidden" onclick="switchTab('view-admin-accounts')">
-            👤 帳號管理
-          </button>
+          <div class="nav-row nav-row-guide">
+            <button type="button" id="tab-btn-guide" class="nav-tab-btn" onclick="switchTab('view-guide')">
+              📖 網站說明
+            </button>
+          </div>
+          <div class="nav-row nav-row-learn">
+            <button type="button" id="tab-btn-study" class="nav-tab-btn active" onclick="switchTab('view-study')">
+              📐 觀念複習
+            </button>
+            <button type="button" id="tab-btn-meter" class="nav-tab-btn" onclick="switchTab('view-meter')">
+              🔌 三用電表
+            </button>
+            <button type="button" id="tab-btn-review" class="nav-tab-btn" onclick="switchTab('view-review')">
+              🦉 錯題整理
+              <span id="badge-review-count" class="tab-counter-badge">0</span>
+            </button>
+            <button type="button" id="tab-btn-history" class="nav-tab-btn" onclick="switchTab('view-history')">
+              📊 歷史快照
+            </button>
+          </div>
+          <div class="nav-row nav-row-test">
+            <button type="button" id="tab-btn-quiz" class="nav-tab-btn" onclick="switchTab('view-quiz')">
+              ⚡ 快速測驗
+            </button>
+            <button type="button" id="tab-btn-retry" class="nav-tab-btn" onclick="switchTab('view-retry')">
+              🔥 錯題特訓
+              <span id="badge-retry-count" class="tab-counter-badge">0</span>
+            </button>
+          </div>
+          <div id="nav-row-admin" class="nav-row nav-row-admin hidden">
+            <button type="button" id="tab-btn-admin" class="nav-tab-btn admin-tab-btn hidden" onclick="switchTab('view-admin-bank')">
+              🛠️ 題庫總覽
+            </button>
+            <button type="button" id="tab-btn-admin-log" class="nav-tab-btn admin-tab-btn hidden" onclick="switchTab('view-admin-log')">
+              📋 使用紀錄
+            </button>
+            <button type="button" id="tab-btn-admin-accounts" class="nav-tab-btn admin-tab-btn hidden" onclick="switchTab('view-admin-accounts')">
+              👤 帳號管理
+            </button>
+          </div>
         </nav>
       </div>
 
@@ -772,6 +780,6 @@
 
   <!-- 系統前端核心商業邏輯 -->
   <script src="config.js"></script>
-  <script src="app.js?v=3.26"></script>
+  <script src="app.js?v=3.27"></script>
 </body>
 </html>
