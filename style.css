@@ -540,6 +540,39 @@ body {
   gap: 10px;
 }
 
+/* 觀念複習、快速測驗第一層：講義區塊 */
+.main-group {
+  --group-main: #64748b;
+  --group-bg: #f1f5f9;
+  --group-border: #cbd5e1;
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 14px 14px;
+  border: 2px solid var(--group-border);
+  border-radius: 14px;
+  background: var(--group-bg);
+}
+.main-group legend {
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--group-main);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+}
+.main-group .sub-check-item {
+  background: #ffffff;
+  border-color: var(--group-border);
+}
+.main-group .sub-check-item input {
+  accent-color: var(--group-main);
+}
+.main-group-blue { --group-main: #2563eb; --group-bg: #eff6ff; --group-border: #bfdbfe; }
+.main-group-green { --group-main: #15803d; --group-bg: #f0fdf4; --group-border: #bbf7d0; }
+.main-group-orange { --group-main: #c2410c; --group-bg: #fff7ed; --group-border: #fed7aa; }
+.main-group-purple { --group-main: #7e22ce; --group-bg: #faf5ff; --group-border: #e9d5ff; }
+
 .sub-check-item {
   display: flex;
   align-items: center;
