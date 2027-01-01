@@ -2838,6 +2838,7 @@ async function openMeter() {
   }
   meterOverlay.classList.remove("hidden");
   document.body.style.overflow = "hidden";
+  setMeterSound(true);
   layoutMeter();
   // 手機按「返回」時只關閉電表，不會離開網站而被登出
   if (!(history.state && history.state.meter)) history.pushState({ meter: true }, "");
@@ -2856,9 +2857,23 @@ function buildMeterOverlay(html) {
   const frame = document.createElement("iframe");
   frame.title = "虛擬三用電表";
   frame.setAttribute("sandbox", "allow-scripts");
-  frame.srcdoc = html;
+  // 關閉電表後，蜂鳴或煙火聲也要停；覆蓋層只是隱藏，所以由外面通知電表暫停聲音
+  const muteScript = `<script>(() => {
+    const Ctx = window.AudioContext || window.webkitAudioContext, list = [];
+    if (!Ctx) return;
+    window.AudioContext = window.webkitAudioContext = class extends Ctx { constructor(...a) { super(...a); list.push(this); } };
+    addEventListener("message", e => {
+      if (e.source === parent && e.data && "meterSound" in e.data) list.forEach(c => e.data.meterSound ? c.resume() : c.suspend());
+    });
+  })();<\/script>`;
+  frame.srcdoc = html.replace("<head>", () => `<head>${muteScript}`);
   meterOverlay.append(closeBtn, frame);
   document.body.appendChild(meterOverlay);
+}
+
+function setMeterSound(on) {
+  const frame = meterOverlay && meterOverlay.querySelector("iframe");
+  if (frame && frame.contentWindow) frame.contentWindow.postMessage({ meterSound: on }, "*");
 }
 
 /** [9.3] 排版：手機直拿時整個畫面轉 90 度；關閉鈕放在不會壓縮電表的那一側 */
@@ -2876,6 +2891,7 @@ function layoutMeter() {
 }
 
 function hideMeter() {
+  setMeterSound(false);
   if (meterOverlay) meterOverlay.classList.add("hidden");
   document.body.style.overflow = "";
 }
